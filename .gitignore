@@ -3,3 +3,5 @@ data/raw/*
 build/
 __pycache__/
 CLAUDE.md
+node_modules/
+app/www/

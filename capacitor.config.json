@@ -1,0 +1,8 @@
+{
+  "appId": "io.github.hitkose.shutokenrosenzu",
+  "appName": "1都3県 路線図",
+  "webDir": "app/www",
+  "android": {
+    "backgroundColor": "#151a16"
+  }
+}
