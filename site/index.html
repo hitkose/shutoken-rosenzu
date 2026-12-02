@@ -3,21 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>1都3県 路線図</title>
+<title>首都圏 路線図</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="theme-color" content="#ffffff">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="1都3県路線図">
+<meta name="apple-mobile-web-app-title" content="首都圏路線図">
 <script>try{const t=JSON.parse(localStorage.getItem('shutoken-pref')||'{}').theme;if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@6.20.0/dist/maplibre-gl.css" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 駅の案内サインのように簡潔で迷わない
    IDEA: 駅構内に掲げられた東京の路線案内図
-   PICTURE: 実座標で描いた1都3県の全路線が、各社のラインカラーで画面いっぱいに広がる
+   PICTURE: 実座標で描いた首都圏（関東と山梨）の全路線が、各社のラインカラーで画面いっぱいに広がる
    COLOUR and TYPE: 白地（夜は深緑黒）＋各路線のラインカラー、UIは墨色／Zen Kaku Gothic New
    LAYOUT: 全画面マップ＋上部の検索バー＋下から出るシート（900px以上は右パネル） */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1511);--ink:light-dark(#151a16,#eef2ee);--mute:light-dark(#5b645d,#a3aea6);--faint:light-dark(#c9cfca,#36423b);--line:light-dark(#e2e6e2,#26312b);--card:light-dark(#ffffff,#161e19);--acc:light-dark(#151a16,#eef2ee)}
@@ -90,9 +90,9 @@ h3{font-size:13px;color:var(--mute);margin:20px 0 8px;font-weight:500}
 </style>
 </head>
 <body>
-<div id="map" role="region" aria-label="1都3県（東京都・埼玉県・千葉県・神奈川県）の路線図。上の検索欄から駅を探せます。"></div>
+<div id="map" role="region" aria-label="首都圏（関東地方（茨城県・栃木県・群馬県・埼玉県・千葉県・東京都・神奈川県）と山梨県）の路線図。上の検索欄から駅を探せます。"></div>
 <header>
-  <div class="badge"><b>1都3県</b><span>路線図</span></div>
+  <div class="badge"><b>首都圏</b><span>路線図</span></div>
   <div class="search"><input id="q" type="search" placeholder="駅名で検索" autocomplete="off" aria-label="駅名で検索"><ul id="results" role="listbox"></ul></div>
   <button class="btn" id="reset">全体</button>
   <button class="btn ic" id="setbtn" aria-label="設定" aria-expanded="false" aria-controls="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -278,7 +278,7 @@ function stationHTML(i){const g=G[i];
     return `<li class="nb"><span class="ln" style="--c:${l.c}"><i></i>${esc(short(l.n))}</span><span class="nbs">${ns.length?ns.map(n=>`<button class="nbb" data-g="${n}">${esc(G[n].n)}<em>${fmt(dist(g,G[n]))}</em></button>`).join(''):'<span class="empty">データ範囲の端です</span>'}</span></li>`}).join('');
   const near=G.filter(o=>o.i!==i).map(o=>[o,dist(g,o)]).sort((a,b)=>a[1]-b[1]).slice(0,5);
   const sp=g.sp||[];
-  return `<div class="grip"></div><div class="top"><div><span class="kicker">${g.o?'1都3県外（隣接駅）':esc(g.w)}</span><h2>${esc(g.n)}</h2></div><button class="fav" data-fav="${i}" aria-pressed="${isFav(i)}" aria-label="お気に入り" title="お気に入り">${isFav(i)?'★':'☆'}</button><button class="x" data-x aria-label="閉じる">×</button></div>
+  return `<div class="grip"></div><div class="top"><div><span class="kicker">${g.o?'首都圏外（隣接駅）':esc(g.w)}</span><h2>${esc(g.n)}</h2></div><button class="fav" data-fav="${i}" aria-pressed="${isFav(i)}" aria-label="お気に入り" title="お気に入り">${isFav(i)?'★':'☆'}</button><button class="x" data-x aria-label="閉じる">×</button></div>
   <h3>乗り入れ路線（${g.l.length}）</h3><div class="chips">${g.l.map(li=>chip(L[li])).join('')}</div>
   <h3>隣の駅（直線距離）</h3><ul class="rows">${nbRows}</ul>
   <h3>近くの駅（直線距離）</h3><ul class="rows">${near.map(([o,d])=>`<li><button class="row" data-g="${o.i}"><span>${esc(o.n)}<small>${o.l.length}路線</small></span><em>${fmt(d)}</em></button></li>`).join('')}</ul>
@@ -286,10 +286,10 @@ function stationHTML(i){const g=G[i];
 // 名所の注記（sm: 0=Wikidata のみ、1=手動で登録、2=手動で登録＋Wikidata）
 const SPNOTE=['Wikidataから、駅から1km以内で記事の多い順に表示しています。','このアプリで選んだ名所です。','このアプリで選んだ名所と、Wikidataから駅の1km以内で記事の多いものを表示しています。'];
 const EXT='target="_blank" rel="noopener"';
-function aboutHTML(){return `<div class="grip"></div><div class="top"><div><span class="kicker">1都3県 路線図</span><h2>このアプリについて</h2></div><button class="x" data-x aria-label="閉じる">×</button></div>
+function aboutHTML(){return `<div class="grip"></div><div class="top"><div><span class="kicker">首都圏 路線図</span><h2>このアプリについて</h2></div><button class="x" data-x aria-label="閉じる">×</button></div>
   <div class="about">
   <h3>使い方</h3>
-  <p>東京都・埼玉県・千葉県・神奈川県の鉄道路線図です。駅をタップすると、乗り入れ路線・隣の駅・近くの駅・主な名所を表示します。路線名を押すと、その路線の駅一覧を表示します。距離はすべて直線距離です。</p>
+  <p>首都圏（関東地方（茨城県・栃木県・群馬県・埼玉県・千葉県・東京都・神奈川県）と山梨県）の鉄道路線図です。駅をタップすると、乗り入れ路線・隣の駅・近くの駅・主な名所を表示します。路線名を押すと、その路線の駅一覧を表示します。距離はすべて直線距離です。</p>
   <p>データには誤りや古い情報が含まれる場合があります。ラインカラーは各社の色に近い値を設定したもので、公式の色とは異なる場合があります。</p>
   <h3>出典</h3>
   <ul>
@@ -309,9 +309,9 @@ function aboutHTML(){return `<div class="grip"></div><div class="top"><div><span
   <p><a href="https://github.com/hitkose/shutoken-rosenzu" ${EXT}>github.com/hitkose/shutoken-rosenzu</a></p>
   </div>`}
 function lineHTML(li){const l=L[li],n=l.order.filter(g=>!G[g].o).length;
-  return `<div class="grip"></div><div class="top"><div><span class="kicker" style="--c:${l.c}"><i></i>${esc(l.co)}・1都3県内 ${n}駅</span><h2>${esc(l.n)}</h2></div><button class="x" data-x aria-label="閉じる">×</button></div>
-  <h3>駅一覧</h3><ul class="rows">${l.order.map(g=>`<li><button class="row" data-g="${g}"><span>${esc(G[g].n)}<small>${G[g].o?'1都3県外':esc(G[g].w)}</small></span><em>${G[g].l.length}路線</em></button></li>`).join('')}</ul>
-  <p class="note">1都3県の外は、隣の1駅までを表示しています。</p>`}
+  return `<div class="grip"></div><div class="top"><div><span class="kicker" style="--c:${l.c}"><i></i>${esc(l.co)}・首都圏内 ${n}駅</span><h2>${esc(l.n)}</h2></div><button class="x" data-x aria-label="閉じる">×</button></div>
+  <h3>駅一覧</h3><ul class="rows">${l.order.map(g=>`<li><button class="row" data-g="${g}"><span>${esc(G[g].n)}<small>${G[g].o?'首都圏外':esc(G[g].w)}</small></span><em>${G[g].l.length}路線</em></button></li>`).join('')}</ul>
+  <p class="note">首都圏（関東と山梨）の外は、隣の1駅までを表示しています。</p>`}
 // 出典表示がシートに隠れないよう、シートの上に出す
 function placeAttr(){const open=!sheet.classList.contains('off'),wide=innerWidth>=900;
   const el=mapEl.querySelector('.maplibregl-ctrl-bottom-right');el.style.bottom=open&&!wide?sheet.offsetHeight+'px':'';el.style.right=open&&wide?'408px':''}
@@ -334,7 +334,7 @@ document.getElementById('reset').addEventListener('click',()=>{q.value='';res.in
 // ---- 検索 ----
 const q=document.getElementById('q'),res=document.getElementById('results');
 let hits=[];
-const OUTER='1都3県外';
+const OUTER='首都圏外';
 const resRow=g=>`<li><button class="row" data-g="${g.i}"><span>${isFav(g.i)?'<span class="star">★</span>':''}${esc(g.n)}<small>${g.o?OUTER:esc(g.w)}</small></span><em>${g.l.length}路線</em></button></li>`;
 // 検索欄が空のときは、お気に入りの駅を出す
 function showFavs(){const f=favIds().map(i=>G[i]);hits=[];

@@ -1,9 +1,10 @@
-"""geom.py と build.py で共通の処理: 対象範囲（1都3県）の判定と、使う駅・区間の抽出"""
+"""geom.py と build.py で共通の処理: 対象範囲（首都圏＝関東地方の1都6県と山梨県）の判定と、使う駅・区間の抽出"""
 import csv,re,collections
 RAW='data/raw/'
-PREFS={'11':'埼玉県','12':'千葉県','13':'東京都','14':'神奈川県'}
+# 駅データ.jp の pref_cd（0を付けない数字）
+PREFS={'8':'茨城県','9':'栃木県','10':'群馬県','11':'埼玉県','12':'千葉県','13':'東京都','14':'神奈川県','19':'山梨県'}
 # 国土数値情報から線路を読む範囲（隣の県の1駅ぶんを含む余裕を持たせる）
-BBOX=(138.7,34.8,141.0,36.6)
+BBOX=(137.9,34.7,141.1,37.5)
 
 st=list(csv.DictReader(open(RAW+'station.csv',encoding='utf-8-sig')))
 ln={r['line_cd']:r for r in csv.DictReader(open(RAW+'line.csv',encoding='utf-8-sig'))}
@@ -11,11 +12,11 @@ co={r['company_cd']:r for r in csv.DictReader(open(RAW+'company.csv',encoding='u
 jn=list(csv.DictReader(open(RAW+'join.csv',encoding='utf-8-sig')))
 act={s['station_cd']:s for s in st if s['e_status']=='0'}
 
-PREF_RE=re.compile(r'^(東京都|埼玉県|千葉県|神奈川県)')
+PREF_RE=re.compile(r'^(東京都|埼玉県|千葉県|神奈川県|茨城県|栃木県|群馬県|山梨県)')
 WARD=re.compile(r'(千代田区|中央区|港区|新宿区|文京区|台東区|墨田区|江東区|品川区|目黒区|大田区|世田谷区|渋谷区|中野区|杉並区|豊島区|北区|荒川区|板橋区|練馬区|足立区|葛飾区|江戸川区)')
 SEIREI=('さいたま市','千葉市','横浜市','川崎市','相模原市')
 def area(s):
-  """1都3県内の駅なら市区町村名（23区は区名、政令市は「横浜市西区」のように区まで、町村は郡を省く）。範囲外なら None
+  """首都圏内の駅なら市区町村名（23区は区名、政令市は「横浜市西区」のように区まで、町村は郡を省く）。範囲外なら None
   判定の順: 23区 → 郡のある住所（町村）→ 市 → それ以外。「武蔵村山市」「東村山市」を町村と取り違えないよう、市を町村より先に見る"""
   if s['pref_cd'] not in PREFS: return None
   a=PREF_RE.sub('',s['address'] or '')

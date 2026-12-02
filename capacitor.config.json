@@ -1,6 +1,6 @@
 {
   "appId": "io.github.hitkose.shutokenrosenzu",
-  "appName": "1都3県 路線図",
+  "appName": "首都圏 路線図",
   "webDir": "app/www",
   "android": {
     "backgroundColor": "#151a16"
