@@ -10,6 +10,9 @@ st=list(csv.DictReader(open(RAW+'station.csv',encoding='utf-8-sig')))
 ln={r['line_cd']:r for r in csv.DictReader(open(RAW+'line.csv',encoding='utf-8-sig'))}
 co={r['company_cd']:r for r in csv.DictReader(open(RAW+'company.csv',encoding='utf-8-sig'))}
 jn=list(csv.DictReader(open(RAW+'join.csv',encoding='utf-8-sig')))
+# 新幹線は駅データ.jp の無料版にないので、国土数値情報から作って足す（scripts/shinkansen.py）
+from shinkansen import extend as _sk
+_sk(st,ln,jn)
 act={s['station_cd']:s for s in st if s['e_status']=='0'}
 
 PREF_RE=re.compile(r'^(東京都|埼玉県|千葉県|神奈川県|茨城県|栃木県|群馬県|山梨県)')
