@@ -1,4 +1,4 @@
-"""手順2: 駅データ.jp の CSV から1都3県の駅・路線・接続を抽出し、geo.json の線形を付けて build/data.json に出力する"""
+"""手順2: 駅データ.jp の CSV から首都圏の駅・路線・接続を抽出し、geo.json の線形を付けて build/data.json に出力する"""
 import re,json,collections
 from common import act,ln,co,edges,area,gkey
 lines=sorted(edges)

@@ -2,7 +2,7 @@
   "name": "shutoken-rosenzu",
   "private": true,
   "version": "1.0.0",
-  "description": "1都3県 路線図（Web 版は site/、Android 版は Capacitor で android/）",
+  "description": "首都圏 路線図（Web 版は site/、Android 版は Capacitor で android/）",
   "type": "module",
   "scripts": {
     "app:www": "node scripts/app_www.mjs",
