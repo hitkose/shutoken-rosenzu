@@ -14,7 +14,7 @@ android {
         applicationId "io.github.hitkose.shutokenrosenzu"
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode 1
-        versionName "1.0"
+        versionName "1.0.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -22,8 +22,18 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // 配布用の署名鍵はリポジトリの外に置く（C:/Users/taiko/Documents/android-keys/keystore.properties、
+    // または環境変数 RELEASE_KEYSTORE_PROPERTIES でその場所を指定）。ないときは署名なしの release を作る
+    def ksFile = file(System.getenv('RELEASE_KEYSTORE_PROPERTIES') ?: 'C:/Users/taiko/Documents/android-keys/keystore.properties')
+    signingConfigs {
+        if (ksFile.exists()) {
+            def ks = new Properties(); ksFile.withInputStream { ks.load(it) }
+            release { storeFile file(ks['storeFile']); storePassword ks['storePassword']; keyAlias ks['keyAlias']; keyPassword ks['keyPassword'] }
+        }
+    }
     buildTypes {
         release {
+            if (ksFile.exists()) { signingConfig signingConfigs.release }
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
