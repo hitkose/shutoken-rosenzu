@@ -138,4 +138,20 @@ out['aerial']=keep
 for r in out['aerial']: r['len']=round(sum(km(r['c'][i],r['c'][i+1]) for i in range(len(r['c'])-1)),2)
 for k in out: out[k].sort(key=lambda r:(r['n'],r['c'][0]))
 json.dump(out,open('site/osm.json','w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
+# 航路（p*.json）・貨物線（f*.json）の取得が終わっているか: 路線図の区域内の全駅が、取得できた区画（data/osm_tiles.csv）のどれかに入っていれば完了。
+# 完了していない種類は、アプリの設定で選べないようにする（index.html の OSM_OK を書き換える）
+import csv
+def _valid(f):
+  try: json.load(open(f,encoding='utf-8'))['elements'];return True
+  except Exception: return False
+tiles=[r for r in csv.DictReader(open('data/osm_tiles.csv',encoding='utf-8')) if not r['no'].startswith('#')]
+ok={}
+for kind,pre in (('ferry','p'),('freight','f')):
+  have=[r for r in tiles if _valid(f"data/raw/osm/{pre}{r['no']}.json")]
+  ok[kind]=all(any(float(r['lat_s'])<=g['la']<=float(r['lat_n']) and float(r['lon_w'])<=g['lo']<=float(r['lon_e']) for r in have) for g in _G if not g.get('o'))
+h=open('site/index.html',encoding='utf-8').read()
+h2=re.sub(r'const OSM_OK=\{[^}]*\};','const OSM_OK='+json.dumps(ok,separators=(',',':'))+';',h)
+assert h2.count('const OSM_OK=')==1
+if h2!=h: open('site/index.html','w',encoding='utf-8',newline='\n').write(h2)
+print('取得完了:',ok)
 print('ferry',len(out['ferry']),'freight',len(out['freight']),'aerial',len(out['aerial']),round(os.path.getsize('site/osm.json')/1024),'KB')

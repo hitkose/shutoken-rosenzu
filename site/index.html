@@ -91,6 +91,7 @@ h3{font-size:13px;color:var(--mute);margin:20px 0 8px;font-weight:500}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .seg.icons,.seg.two{grid-template-columns:repeat(2,1fr)}
 .opt{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 8px;border-radius:10px;border:1px solid var(--line);background:none;cursor:pointer;font-size:15px}
+.opt:disabled{opacity:.45;cursor:not-allowed}.pend{font-size:12px;color:var(--mute);margin:6px 0 0}
 .opt[aria-pressed=true]{border:2px solid var(--ink);font-weight:700}
 .opt svg{flex:none;width:34px;height:20px}
 .about-btn{width:100%;margin-top:18px}
@@ -125,10 +126,12 @@ h3{font-size:13px;color:var(--mute);margin:20px 0 8px;font-weight:500}
   <div class="seg two" data-pref="ferry">
     <button class="opt" data-v="on">表示</button><button class="opt" data-v="off">非表示</button>
   </div>
+  <p class="pend" data-pend="ferry" hidden>データの準備中のため、まだ表示できません</p>
   <h3>貨物線など旅客以外の路線</h3>
   <div class="seg two" data-pref="freight">
     <button class="opt" data-v="on">表示</button><button class="opt" data-v="off">非表示</button>
   </div>
+  <p class="pend" data-pend="freight" hidden>データの準備中のため、まだ表示できません</p>
   </details>
   <h3>駅のアイコン</h3>
   <div class="seg icons" data-pref="icon">
@@ -164,6 +167,9 @@ const short=n=>n.replace(/^(東京メトロ|JR)/,'');
 let C={},dark=false;
 const pref={theme:'auto',icon:'ring',map:'on',ferry:'off',freight:'off',aerial:'off'};
 try{const p=JSON.parse(localStorage.getItem('shutoken-pref')||'{}');if(['auto','light','dark'].includes(p.theme))pref.theme=p.theme;if(['ring','dot','line','small'].includes(p.icon))pref.icon=p.icon;if(['on','off'].includes(p.map))pref.map=p.map;for(const k of ['ferry','freight','aerial'])if(['on','off'].includes(p[k]))pref[k]=p[k]}catch(e){}
+// 航路・貨物線のデータの取得が終わっているか（scripts/osm_extras.py が書き換える）。終わっていない種類は選べない
+const OSM_OK={"ferry":false,"freight":false};
+for(const k in OSM_OK)if(!OSM_OK[k])pref[k]='off';
 // ダークモード用に暗いラインカラーを明るくする
 function lighten(hex){const n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255,lum=(.299*r+.587*g+.114*b)/255;
   const k=lum<.45?.45:0,f=x=>Math.round(x+(255-x)*k);return `rgb(${f(r)},${f(g)},${f(b)})`}
@@ -443,11 +449,12 @@ function pick(i){res.innerHTML='';q.value='';q.blur();select(i)}
 
 // ---- 設定（テーマ・駅のアイコン）。ブラウザに保存する ----
 const setbtn=document.getElementById('setbtn'),setp=document.getElementById('settings');
+for(const k in OSM_OK)if(!OSM_OK[k]){setp.querySelector(`[data-pref="${k}"] [data-v="on"]`).disabled=true;setp.querySelector(`[data-pend="${k}"]`).hidden=false}
 function showPref(){setp.querySelectorAll('[data-pref]').forEach(grp=>grp.querySelectorAll('.opt').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===pref[grp.dataset.pref])))}
 function savePref(){try{localStorage.setItem('shutoken-pref',JSON.stringify(pref))}catch(e){}}
 function toggleSettings(show){setp.hidden=!show;setbtn.setAttribute('aria-expanded',show)}
 setbtn.addEventListener('click',()=>{toggleSettings(setp.hidden);res.innerHTML=''});
-setp.addEventListener('click',e=>{const b=e.target.closest('[data-pref] .opt');if(!b)return;const k=b.closest('[data-pref]').dataset.pref;pref[k]=b.dataset.v;savePref();showPref();
+setp.addEventListener('click',e=>{const b=e.target.closest('[data-pref] .opt');if(!b||b.disabled)return;const k=b.closest('[data-pref]').dataset.pref;pref[k]=b.dataset.v;savePref();showPref();
   if(k==='theme'){if(pref.theme==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=pref.theme}else paint()});
 // パネルの外を押したら閉じるだけにする（地図を押しても駅は選ばない。ドラッグは効く）
 let swallow=false;
