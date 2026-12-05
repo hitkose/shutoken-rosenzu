@@ -180,8 +180,18 @@ readColors();
 
 // ---- 地図データ（GeoJSON） ----
 const pt=(lo,la)=>({type:'Point',coordinates:[lo,la]});
+// 地方部: 半径5km以内にある他の駅の数で決める。3〜5駅なら ru=1、0〜2駅（ほぼ隣の駅だけ）なら ru=2。
+// 表示の段階 vt（0: 1路線、1: 2〜3路線、2: 4〜6路線、3: 7路線以上）を ru だけ上げ、引いた画面でも丸と駅名を出す
+const RU=(()=>{const cell=.05,grid=new Map(),key=(x,y)=>x+','+y,r=[];
+  G.forEach(g=>{const k=key(Math.floor(g.lo/cell),Math.floor(g.la/cell));if(!grid.has(k))grid.set(k,[]);grid.get(k).push(g)});
+  for(const g of G){const cx=Math.floor(g.lo/cell),cy=Math.floor(g.la/cell),K=Math.cos(g.la*Math.PI/180);let n=0;
+    for(let dx=-2;dx<=2;dx++)for(let dy=-2;dy<=2;dy++)for(const h of grid.get(key(cx+dx,cy+dy))||[])
+      if(h!==g&&Math.hypot((h.lo-g.lo)*K*111.32,(h.la-g.la)*110.57)<5)n++;
+    r[g.i]=n<=2?2:n<=5?1:0}
+  return r})();
+const vtOf=g=>{const n=g.l.length;return Math.min(3,(n>=7?3:n>=4?2:n>=2?1:0)+RU[g.i])};
 const ST={type:'FeatureCollection',features:G.map(g=>{const c=L[g.l[0]].c;
-  return{type:'Feature',id:g.i,geometry:pt(g.lo,g.la),properties:{i:g.i,n:g.n,nl:g.l.length,tr:g.l.length>1?1:0,o:g.o?1:0,pr:g.l.length-(g.o?.5:0),lc:c,lcd:lighten(c)}}})};
+  return{type:'Feature',id:g.i,geometry:pt(g.lo,g.la),properties:{i:g.i,n:g.n,nl:g.l.length,vt:vtOf(g),ru:RU[g.i],tr:g.l.length>1?1:0,o:g.o?1:0,pr:g.l.length-(g.o?.5:0),lc:c,lcd:lighten(c)}}})};
 // ターミナル駅: 路線ごとのホームの位置（L[].s の座標）が離れている乗換駅は、拡大したとき
 // 各ホームを包む角丸の帯（駅の中心から各ホームへの太い線）と、路線ごとのホームの小さな丸で描く
 const HUBZ=14;   // これ以上拡大したら帯で描く
@@ -235,8 +245,10 @@ function toggleFav(i){const k=favKey(G[i]);if(favs.has(k))favs.delete(k);else fa
 const labLayout={'text-field':['get','n'],'text-font':['case',big,['literal',FB],['literal',FR]],'text-size':['case',big,13,12],
   'text-variable-anchor':['left','right','bottom','top'],'text-radial-offset':.75,'text-justify':'auto','text-padding':2,'text-max-width':30,
   'symbol-sort-key':['-',0,['get','pr']]};
-const LABELS=[['lab-d',['<',['get','nl'],2],ZS.lab1],['lab-c',['all',['>=',['get','nl'],2],['<',['get','nl'],4]],ZS.lab2],
-  ['lab-b',['all',['>=',['get','nl'],4],['<',['get','nl'],7]],ZS.lab4],['lab-a',['>=',['get','nl'],7],0]];
+// 駅名を出し始めるズーム。地方部の駅（ru）は別の層で早めに出す（重なる駅名は MapLibre が間引く）
+const LABELS=[['lab-d',['==',['get','vt'],0],ZS.lab1],['lab-c',['all',['==',['get','vt'],1],['==',['get','ru'],0]],ZS.lab2],
+  ['lab-b',['all',['==',['get','vt'],2],['==',['get','ru'],0]],ZS.lab4],['lab-a',['==',['get','vt'],3],0],
+  ['lab-r1',['all',['==',['get','ru'],1],['<',['get','vt'],3]],zOf(5.5)],['lab-r2',['all',['==',['get','ru'],2],['<',['get','vt'],3]],zOf(16)]];
 const LAB_IDS=[...LABELS.map(x=>x[0]),'lab-line','lab-sel'];
 
 // 路線図の範囲（隣接駅を含む全駅＋余白約2km）。背景地図のタイルはこの外を読み込まない（通信量を減らすため）
@@ -323,7 +335,7 @@ function paint(){
   const sc=pref.icon==='small'?.6:1,edge=['case',['==',['get','o'],1],C.mute,C.ink];
   const R=b=>['*',['+',b,['*',1.4,['get','tr']]],['case',['==',['get','o'],1],.8,1],sc];
   const onL=ids?inL:false;  // 強調中の路線の駅か（強調していなければ常に false）
-  const hide=['all',['<',['get','nl'],2],['!',onL]],hide4=['all',['<',['get','nl'],4],['!',onL]];  // 縮小時は乗換の多い駅だけ
+  const hide=['all',['<',['get','vt'],1],['!',onL]],hide4=['all',['<',['get','vt'],2],['!',onL]];  // 縮小時は乗換の多い駅と地方部の駅だけ（vt）
   SS('circle-radius',['interpolate',['linear'],['zoom'],7,['case',hide4,0,R(1.0)],8.98,['case',hide4,0,R(1.4)],9,['case',hide,0,R(1.4)],10,['case',hide,0,R(1.6)],ZS.hideSingle-.02,['case',hide,0,R(1.9)],ZS.hideSingle,R(1.9),11,R(2.0),12,R(3.0),13,R(4.6),16,R(5.6)]);
   const one=['all',['==',['get','o'],0],['==',['get','nl'],1]];
   // 縁取りの太さ。丸を隠したズームでは縁取りも0にする（wLo: 縮小時、wHi: 拡大時）
